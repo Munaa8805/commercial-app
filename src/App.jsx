@@ -20,9 +20,9 @@ function App() {
       <ProductProvider>
         <CartProvider>
           <Router>
-            <div className="min-h-screen flex flex-col bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50">
+            <div className="min-h-screen flex flex-col">
               <Header />
-              <main className="flex-grow">
+              <main id="main" className="flex-grow">
                 <Routes>
                   <Route path="/" element={<ProductList />} />
                   <Route path="/product/:id" element={<ProductDetail />} />

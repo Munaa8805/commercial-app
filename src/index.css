@@ -2,192 +2,72 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Custom Animations */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  to {
-    opacity: 1;
+  body {
+    @apply bg-paper text-ink font-sans;
+    font-size: 1rem;
+    line-height: 1.55;
   }
-}
-
-@keyframes slideInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
+  ::selection {
+    @apply bg-marker text-ink;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  :focus-visible {
+    outline: 2px solid theme("colors.signal.DEFAULT");
+    outline-offset: 2px;
   }
 }
 
-@keyframes slideInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-30px);
+@layer components {
+  /* Condensed display width: product names, prices, page titles */
+  .condensed {
+    font-stretch: 72%;
+    font-variation-settings: "wdth" 72;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .num {
+    font-variant-numeric: tabular-nums;
   }
-}
 
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
+  .page {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8;
   }
-  to {
-    opacity: 1;
-    transform: translateX(0);
+  .page-title {
+    @apply condensed text-5xl sm:text-6xl font-extrabold leading-[0.95] tracking-[-0.01em];
   }
-}
 
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-[0.95rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
-  to {
-    opacity: 1;
-    transform: translateX(0);
+  .btn-primary {
+    @apply btn bg-signal text-white hover:bg-signal-deep;
   }
-}
+  .btn-secondary {
+    @apply btn border border-ink/25 bg-transparent text-ink hover:border-ink hover:bg-white/60;
+  }
+  .btn-quiet {
+    @apply text-[0.95rem] font-semibold text-steel underline-offset-4 hover:text-ink hover:underline;
+  }
 
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
+  .field {
+    @apply w-full rounded-md border border-rule bg-white px-3.5 py-2.5 text-ink placeholder:text-steel/60 transition-colors hover:border-steel/60 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20;
+  }
+
+  .panel {
+    @apply rounded-lg border border-rule bg-white/70;
   }
 }
 
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-@keyframes bounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-20px);
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -1000px 0;
-  }
-  100% {
-    background-position: 1000px 0;
-  }
-}
-
-@keyframes gradient {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient 15s ease infinite;
-}
-
-/* Animation Classes */
-.animate-fade-in {
-  animation: fadeIn 0.6s ease-out;
-}
-
-.animate-slide-in-up {
-  animation: slideInUp 0.6s ease-out;
-}
-
-.animate-slide-in-down {
-  animation: slideInDown 0.6s ease-out;
-}
-
-.animate-slide-in-left {
-  animation: slideInLeft 0.6s ease-out;
-}
-
-.animate-slide-in-right {
-  animation: slideInRight 0.6s ease-out;
-}
-
-.animate-scale-in {
-  animation: scaleIn 0.5s ease-out;
-}
-
-.animate-pulse-slow {
-  animation: pulse 3s ease-in-out infinite;
-}
-
-.animate-bounce-slow {
-  animation: bounce 2s ease-in-out infinite;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* Staggered Animation Delays */
-.animation-delay-100 {
-  animation-delay: 0.1s;
-}
-
-.animation-delay-200 {
-  animation-delay: 0.2s;
-}
-
-.animation-delay-300 {
-  animation-delay: 0.3s;
-}
-
-.animation-delay-400 {
-  animation-delay: 0.4s;
-}
-
-.animation-delay-500 {
-  animation-delay: 0.5s;
-}
-
-.animation-delay-600 {
-  animation-delay: 0.6s;
-}
-

@@ -1,86 +1,124 @@
-import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useCart } from '../context/CartContext';
-// import { products } from '../data/products';
-import { useProduct } from '../context/ProductContext';
+import React, { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useCart } from "../context/CartContext";
+import { useProduct } from "../context/ProductContext";
+import ProductImage from "./ProductImage";
+import { formatPrice, productImages, stockStatus } from "../lib/product";
 
 const ProductDetail = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const { addToCart } = useCart();
-  const { products } = useProduct();
-  const product = products.find(p => p._id === id);
+  const { addToCart, items } = useCart();
+  const { products, status } = useProduct();
+  const product = products.find((p) => p._id === id);
+  const [active, setActive] = useState(0);
+  const [justAdded, setJustAdded] = useState(false);
+
+  useEffect(() => {
+    if (!justAdded) return;
+    const t = setTimeout(() => setJustAdded(false), 2400);
+    return () => clearTimeout(t);
+  }, [justAdded]);
+
+  if (status === "loading") {
+    return <p className="page py-24 text-center text-steel" role="status">Loading product…</p>;
+  }
 
   if (!product) {
     return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <div className="bg-gradient-to-r from-red-100 to-pink-100 rounded-lg p-8 border-4 border-red-400">
-          <h2 className="text-3xl font-bold mb-4 text-red-700">Product not found</h2>
-          <button
-            onClick={() => navigate('/')}
-            className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all font-semibold shadow-lg"
-          >
-            Back to Home
-          </button>
-        </div>
+      <div className="page py-24">
+        <h1 className="page-title">Product not found</h1>
+        <p className="mt-4 text-steel">It may have been removed from the catalog.</p>
+        <Link to="/" className="btn-primary mt-8">Back to shop</Link>
       </div>
     );
   }
 
-  const handleAddToCart = () => {
-    addToCart(product);
-  };
+  const images = productImages(product);
+  const stock = stockStatus(product.quantity);
+  const inCart = items.find((i) => i.id === product.id)?.quantity || 0;
+
+  const specs = [
+    ["Brand", product.brand?.name],
+    ["Category", product.category?.name],
+    [
+      "Rating",
+      product.ratingsQuantity
+        ? `${product.ratingAverage.toFixed(1)} / 5 from ${product.ratingsQuantity} ${product.ratingsQuantity === 1 ? "review" : "reviews"}`
+        : "No ratings yet",
+    ],
+    ["Stock", `${product.quantity || 0} units`],
+    ["Shipping", "Free"],
+  ];
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <button
-        onClick={() => navigate(-1)}
-        className="mb-6 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-lg hover:from-purple-700 hover:to-pink-700 flex items-center gap-2 font-semibold shadow-md transition-all"
-      >
-        ← Back
-      </button>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-lg overflow-hidden shadow-2xl border-4 border-purple-400">
-          <img
-            src={`https://restapi.munaa.dev${product.image}`}
+    <div className="page pt-8">
+      <nav aria-label="Breadcrumb" className="mb-8 text-sm text-steel">
+        <Link to="/" className="hover:text-ink">Shop</Link>
+        <span className="mx-2" aria-hidden="true">/</span>
+        <span>{product.category?.name}</span>
+      </nav>
+
+      <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+        <div>
+          <ProductImage
+            src={images[active]}
+            resolved
             alt={product.name}
-            className="w-full h-96 object-cover"
+            className="aspect-square rounded-xl"
+            imgClassName="p-10 sm:p-16"
           />
+          {images.length > 1 && (
+            <div className="mt-3 flex gap-3" role="group" aria-label="Product photos">
+              {images.map((src, i) => (
+                <button
+                  key={src}
+                  onClick={() => setActive(i)}
+                  aria-label={`Show photo ${i + 1}`}
+                  aria-pressed={active === i}
+                  className={`rounded-md border-2 ${active === i ? "border-ink" : "border-transparent hover:border-rule"}`}
+                >
+                  <ProductImage src={src} resolved compact alt="" className="h-20 w-20 rounded" imgClassName="p-2" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-        
-        <div className="space-y-6 bg-gradient-to-br from-orange-50 to-yellow-50 p-6 rounded-lg border-4 border-orange-300 shadow-xl">
-          <div>
-            <span className="inline-block bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-1 rounded-full font-semibold mb-2">
-              {product.category.name}
-            </span>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mt-2">
-              {product.name}
-            </h1>
-            <p className="text-4xl font-bold bg-gradient-to-r from-orange-600 to-yellow-600 bg-clip-text text-transparent mt-4">
-              ${product.price.toFixed(2)}
-            </p>
-          </div>
-          
-          <div className="bg-white/70 p-4 rounded-lg border-2 border-purple-300">
-            <h2 className="text-xl font-semibold mb-2 text-purple-700">Description</h2>
-            <p className="text-gray-800 leading-relaxed">{product.description}</p>
-          </div>
-          
-          <div className="flex gap-4">
+
+        <div className="lg:pt-4">
+          <p className="text-steel">{product.brand?.name}</p>
+          <h1 className="condensed mt-1 text-5xl font-extrabold leading-[0.95] sm:text-6xl">{product.name}</h1>
+          <p className="condensed num mt-6 text-4xl font-bold">{formatPrice(product.price)}</p>
+          <p className={`mt-2 text-sm font-semibold ${stock.tone === "alert" ? "text-alert" : "text-ok"}`}>
+            {stock.label}
+          </p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <button
-              onClick={handleAddToCart}
-              className="flex-1 bg-gradient-to-r from-green-600 to-blue-600 text-white px-6 py-3 rounded-lg hover:from-green-700 hover:to-blue-700 transition-all font-semibold text-lg shadow-lg hover:shadow-xl"
+              onClick={() => { addToCart(product); setJustAdded(true); }}
+              disabled={!stock.available}
+              className="btn-primary flex-1 py-3.5 text-base"
             >
-              Add to Cart
+              {stock.available ? "Add to cart" : "Sold out"}
             </button>
-            <button
-              onClick={() => navigate('/cart')}
-              className="flex-1 bg-gradient-to-r from-pink-600 to-orange-600 text-white px-6 py-3 rounded-lg hover:from-pink-700 hover:to-orange-700 transition-all font-semibold text-lg shadow-lg hover:shadow-xl"
-            >
-              View Cart
-            </button>
+            <Link to="/cart" className="btn-secondary flex-1 py-3.5 text-base">
+              Go to cart{inCart > 0 && <span className="num text-steel">({inCart})</span>}
+            </Link>
           </div>
+          <p aria-live="polite" className={`mt-3 h-5 text-sm text-ok transition-opacity duration-300 ${justAdded ? "opacity-100" : "opacity-0"}`}>
+            {justAdded && `Added to cart. You have ${inCart} in your cart.`}
+          </p>
+
+          <dl className="num mt-8 border-t border-rule text-[0.95rem]">
+            {specs.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[8rem_1fr] gap-4 border-b border-rule py-3">
+                <dt className="text-steel">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <h2 className="mt-10 text-lg font-bold">About this product</h2>
+          <p className="mt-2 max-w-[62ch] leading-relaxed text-ink/85">{product.description}</p>
         </div>
       </div>
     </div>
@@ -88,4 +126,3 @@ const ProductDetail = () => {
 };
 
 export default ProductDetail;
-

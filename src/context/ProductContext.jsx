@@ -1,37 +1,44 @@
 import React, { useState, useEffect, useContext, createContext } from "react";
 
+const API = "https://restapi.munaa.dev/api/v1/products";
+
 const ProductContext = createContext({
   products: [],
+  status: "loading",
 });
 
 export const ProductProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
+  const [status, setStatus] = useState("loading");
 
   useEffect(() => {
-    const productFetch = async () => {
+    // The API is paginated, so walk every page to get the full catalog.
+    const fetchAll = async () => {
       try {
-        const response = await fetch("https://restapi.munaa.dev/api/v1/products", {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-        const responseData = await response.json();
-        // console.log("responseproducts", responseData);
-        setProducts(responseData.data);
+        let page = 1;
+        let pages = 1;
+        const all = [];
+        do {
+          const response = await fetch(`${API}?page=${page}`, {
+            headers: { "Content-Type": "application/json" },
+          });
+          const responseData = await response.json();
+          all.push(...(responseData.data || []));
+          pages = responseData.pages || 1;
+          page += 1;
+        } while (page <= pages);
+        setProducts(all);
+        setStatus("ready");
       } catch (err) {
         console.log("error PRODUCTS", err);
+        setStatus("error");
       }
     };
-    productFetch();
+    fetchAll();
   }, []);
 
   return (
-    <ProductContext.Provider
-      value={{
-        products,
-      }}
-    >
+    <ProductContext.Provider value={{ products, status }}>
       {children}
     </ProductContext.Provider>
   );
